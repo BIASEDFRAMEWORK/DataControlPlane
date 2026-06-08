@@ -1,0 +1,143 @@
+{
+  "contract_version": "4.0.0",
+  "name": "HR Program Eligibility",
+  "mode": "governed",
+  "description": "Requires machine-readable and human-readable decision evidence.",
+  "governance": {
+    "owner": "People Data Products",
+    "steward": "HR Analytics",
+    "blocked_classifications": [
+      "restricted"
+    ]
+  },
+  "fields": {
+    "person_id": {
+      "definition": "Stable identifier for the person record.",
+      "owner": "People Data Products",
+      "classification": "internal",
+      "authoritative_source": "hr_master"
+    },
+    "employment_status": {
+      "definition": "Current relationship to the organization: active, leave, or separated.",
+      "owner": "HR Operations",
+      "classification": "internal",
+      "authoritative_source": "hr_master"
+    },
+    "eligibility_flag": {
+      "definition": "Official determination for the Leadership Development Program.",
+      "owner": "Talent Programs",
+      "classification": "confidential",
+      "authoritative_source": "hr_master"
+    },
+    "eligibility_updated_at": {
+      "definition": "UTC timestamp when the official eligibility determination was last updated.",
+      "owner": "Talent Programs",
+      "classification": "internal",
+      "authoritative_source": "hr_master"
+    },
+    "source_system": {
+      "definition": "System that supplied the record.",
+      "owner": "People Data Products",
+      "classification": "internal",
+      "authoritative_source": "hr_master"
+    },
+    "lineage_ref": {
+      "definition": "Traceable reference to the source pipeline run.",
+      "owner": "Data Platform",
+      "classification": "internal",
+      "authoritative_source": "hr_master"
+    },
+    "performance_rating": {
+      "definition": "Manager-provided annual performance assessment.",
+      "owner": "Talent Management",
+      "classification": "confidential",
+      "authoritative_source": "performance_system"
+    },
+    "salary": {
+      "definition": "Current annual base compensation.",
+      "owner": "Compensation",
+      "classification": "restricted",
+      "authoritative_source": "payroll"
+    },
+    "demographic_group": {
+      "definition": "Self-identified demographic category used for aggregate equity analysis.",
+      "owner": "People Analytics",
+      "classification": "restricted",
+      "authoritative_source": "hr_master"
+    }
+  },
+  "validations": {
+    "employment_status": {
+      "required": true
+    },
+    "eligibility_flag": {
+      "required": true,
+      "source_field": "source_system",
+      "authoritative_source": "hr_master",
+      "freshness": {
+        "timestamp_field": "eligibility_updated_at",
+        "max_age_hours": 24
+      },
+      "lineage_field": "lineage_ref"
+    }
+  },
+  "observation": {
+    "health_signal": "eligibility_context_ready",
+    "on_failure": "block_and_explain"
+  },
+  "use_cases": {
+    "eligibility_decision": {
+      "description": "Determine individual eligibility for the Leadership Development Program.",
+      "allowed_roles": [
+        "hr_case_worker"
+      ],
+      "approved_fields": [
+        "person_id",
+        "employment_status",
+        "eligibility_flag",
+        "eligibility_updated_at",
+        "source_system",
+        "lineage_ref"
+      ],
+      "prohibited_fields": [
+        "performance_rating",
+        "salary",
+        "demographic_group"
+      ]
+    },
+    "aggregate_equity_audit": {
+      "description": "Measure aggregate program outcomes without individual recommendations.",
+      "allowed_roles": [
+        "people_analytics"
+      ],
+      "approved_fields": [
+        "eligibility_flag",
+        "demographic_group"
+      ],
+      "prohibited_fields": [
+        "person_id",
+        "salary",
+        "performance_rating"
+      ]
+    }
+  },
+  "evidence": {
+    "enabled": true,
+    "formats": [
+      "json",
+      "markdown"
+    ],
+    "include": [
+      "prompt",
+      "purpose",
+      "actor_role",
+      "contract_version",
+      "contract_hash",
+      "dataset_hash",
+      "used_fields",
+      "excluded_fields",
+      "checks",
+      "decision"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+[project]
+name = "data-control-plane-demo"
+version = "0.1.0"
+description = "Contract-driven runtime trust demo for AI-enabled data products"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100

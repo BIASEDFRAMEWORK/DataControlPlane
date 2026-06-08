@@ -1,0 +1,147 @@
+# Data contract control plane demo commands
+#
+# Run one section at a time from the repository root. Do not paste the entire
+# file during the presentation. The question command intentionally remains
+# unchanged throughout the demo.
+#
+# Prerequisite:
+# - Python 3.11 or newer
+
+
+# ---------------------------------------------------------------------------
+# Shared setup and rehearsal
+# ---------------------------------------------------------------------------
+
+python3 scripts/set_demo_stage.py baseline
+python3 scripts/validate_contract.py contracts/*.json
+python3 -m unittest discover -s tests -v
+
+# Optional complete rehearsal with pauses:
+bash scripts/run_full_demo.sh
+
+# Optional fast rehearsal:
+NO_PAUSE=1 bash scripts/run_full_demo.sh
+
+
+# ---------------------------------------------------------------------------
+# Demo 1: Baseline - no meaningful contract
+# ---------------------------------------------------------------------------
+#
+# Expected:
+# - Contract 0.0.0
+# - Outcome UNCONTROLLED
+# - Confident "Yes" answer
+# - performance_rating is used
+# - No policy or quality checks run
+
+python3 scripts/set_demo_stage.py baseline
+python3 -m app.cli ask
+
+
+# ---------------------------------------------------------------------------
+# Demo 2: Define and govern the data
+# ---------------------------------------------------------------------------
+#
+# Expected:
+# - Dataset remains unchanged
+# - Contract 1.0.0 adds definitions, owners, classifications, and sources
+# - salary and demographic_group are excluded as restricted
+# - The assistant still answers because validation is not active yet
+
+python3 scripts/set_demo_stage.py governance
+git diff --no-index -- contracts/00-no-contract.json config/data-contract.json || true
+python3 -m app.cli ask
+
+
+# ---------------------------------------------------------------------------
+# Demo 3: Validate and observe at runtime
+# ---------------------------------------------------------------------------
+#
+# Expected:
+# - Dataset remains unchanged
+# - Contract 2.0.0 adds required, source, freshness, and lineage checks
+# - Freshness fails because eligibility_updated_at is older than 24 hours
+# - Lineage fails because lineage_ref is empty
+# - Outcome changes to BLOCKED
+
+python3 scripts/set_demo_stage.py validation
+git diff --no-index -- contracts/01-defined-governed.json config/data-contract.json || true
+python3 -m app.cli ask
+
+
+# ---------------------------------------------------------------------------
+# Demo 4: Contextualize the approved use
+# ---------------------------------------------------------------------------
+#
+# Expected:
+# - Contract 3.0.0 approves hr_case_worker for eligibility_decision
+# - performance_rating is excluded for this purpose
+# - salary and demographic_group remain excluded
+# - Stale data and missing lineage still block the answer
+
+python3 scripts/set_demo_stage.py context
+git diff --no-index -- contracts/02-validated-observed.json config/data-contract.json || true
+python3 -m app.cli ask
+
+
+# ---------------------------------------------------------------------------
+# Demo 5: Generate proof
+# ---------------------------------------------------------------------------
+#
+# Expected:
+# - Contract 4.0.0 requires JSON and Markdown evidence
+# - The blocked result is written to evidence/latest
+# - Evidence lists used fields, excluded fields, checks, hashes, and decision
+
+python3 scripts/set_demo_stage.py proof
+git diff --no-index -- contracts/03-contextualized.json config/data-contract.json || true
+python3 -m app.cli ask
+sed -n '1,240p' evidence/latest/decision-evidence.md
+
+
+# ---------------------------------------------------------------------------
+# Demo 6: Improve the data product and rerun
+# ---------------------------------------------------------------------------
+#
+# Expected:
+# - Contract remains 4.0.0
+# - eligibility_updated_at is refreshed
+# - lineage_ref is populated
+# - All checks pass
+# - Outcome changes from BLOCKED to ALLOWED
+# - performance_rating remains excluded for eligibility
+
+python3 scripts/set_demo_stage.py improved
+git diff -- data/people.json
+python3 -m app.cli ask
+sed -n '1,240p' evidence/latest/decision-evidence.md
+
+
+# ---------------------------------------------------------------------------
+# Reset after the presentation
+# ---------------------------------------------------------------------------
+
+python3 scripts/set_demo_stage.py baseline
+git diff --exit-code -- config/data-contract.json data/people.json
+
+
+# ---------------------------------------------------------------------------
+# Optional: publish a demo-state branch for GitHub Actions
+# ---------------------------------------------------------------------------
+#
+# This creates a short-lived PR that runs the same contract and behavior tests
+# in .github/workflows/ci.yml. Use a unique branch name for each rehearsal.
+
+git switch main
+git pull --ff-only origin main
+git switch -c demo/contract-runtime-trust
+python3 scripts/set_demo_stage.py proof
+git add config/data-contract.json
+git commit -m "Demo: require contract decision evidence"
+git push -u origin demo/contract-runtime-trust
+gh pr create \
+  --repo BIASEDFRAMEWORK/DataControlPlane \
+  --base main \
+  --head demo/contract-runtime-trust \
+  --title "Demo: require contract decision evidence" \
+  --body "Activates the evidence-producing data contract for the runtime trust demo."

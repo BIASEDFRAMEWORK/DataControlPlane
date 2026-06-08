@@ -1,0 +1,6 @@
+{
+  "contract_version": "0.0.0",
+  "name": "Uncontracted HR Dataset",
+  "mode": "uncontracted",
+  "description": "Raw fields are available to the assistant without executable meaning or policy."
+}

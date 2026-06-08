@@ -1,0 +1,37 @@
+name: Data Contract Controls
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate contracts and behavior
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Validate every contract version
+        run: python scripts/validate_contract.py contracts/*.json
+
+      - name: Test contract-driven behavior
+        run: python -m unittest discover -s tests -v
+
+      - name: Rehearse the full demo
+        env:
+          NO_PAUSE: "1"
+        run: bash scripts/run_full_demo.sh

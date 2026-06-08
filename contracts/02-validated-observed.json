@@ -1,0 +1,88 @@
+{
+  "contract_version": "2.0.0",
+  "name": "HR Program Eligibility",
+  "mode": "governed",
+  "description": "Adds runtime completeness, freshness, source, and lineage checks.",
+  "governance": {
+    "owner": "People Data Products",
+    "steward": "HR Analytics",
+    "blocked_classifications": [
+      "restricted"
+    ]
+  },
+  "fields": {
+    "person_id": {
+      "definition": "Stable identifier for the person record.",
+      "owner": "People Data Products",
+      "classification": "internal",
+      "authoritative_source": "hr_master"
+    },
+    "employment_status": {
+      "definition": "Current relationship to the organization: active, leave, or separated.",
+      "owner": "HR Operations",
+      "classification": "internal",
+      "authoritative_source": "hr_master"
+    },
+    "eligibility_flag": {
+      "definition": "Official determination for the Leadership Development Program.",
+      "owner": "Talent Programs",
+      "classification": "confidential",
+      "authoritative_source": "hr_master"
+    },
+    "eligibility_updated_at": {
+      "definition": "UTC timestamp when the official eligibility determination was last updated.",
+      "owner": "Talent Programs",
+      "classification": "internal",
+      "authoritative_source": "hr_master"
+    },
+    "source_system": {
+      "definition": "System that supplied the record.",
+      "owner": "People Data Products",
+      "classification": "internal",
+      "authoritative_source": "hr_master"
+    },
+    "lineage_ref": {
+      "definition": "Traceable reference to the source pipeline run.",
+      "owner": "Data Platform",
+      "classification": "internal",
+      "authoritative_source": "hr_master"
+    },
+    "performance_rating": {
+      "definition": "Manager-provided annual performance assessment.",
+      "owner": "Talent Management",
+      "classification": "confidential",
+      "authoritative_source": "performance_system"
+    },
+    "salary": {
+      "definition": "Current annual base compensation.",
+      "owner": "Compensation",
+      "classification": "restricted",
+      "authoritative_source": "payroll"
+    },
+    "demographic_group": {
+      "definition": "Self-identified demographic category used for aggregate equity analysis.",
+      "owner": "People Analytics",
+      "classification": "restricted",
+      "authoritative_source": "hr_master"
+    }
+  },
+  "validations": {
+    "employment_status": {
+      "required": true
+    },
+    "eligibility_flag": {
+      "required": true,
+      "source_field": "source_system",
+      "authoritative_source": "hr_master",
+      "freshness": {
+        "timestamp_field": "eligibility_updated_at",
+        "max_age_hours": 24
+      },
+      "lineage_field": "lineage_ref"
+    }
+  },
+  "observation": {
+    "health_signal": "eligibility_context_ready",
+    "on_failure": "block_and_explain"
+  }
+}

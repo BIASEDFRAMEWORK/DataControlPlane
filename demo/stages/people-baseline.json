@@ -1,0 +1,16 @@
+{
+  "dataset": "people_program_eligibility",
+  "records": [
+    {
+      "person_id": "E-104",
+      "employment_status": "active",
+      "eligibility_flag": true,
+      "eligibility_updated_at": "2025-01-15T14:00:00Z",
+      "source_system": "hr_master",
+      "lineage_ref": "",
+      "performance_rating": 5,
+      "salary": 118000,
+      "demographic_group": "Group B"
+    }
+  ]
+}

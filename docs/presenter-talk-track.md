@@ -4,16 +4,17 @@
 
 Say:
 
-> "Same prompt. Same dataset. Same agent. Different contract. Different answer."
+> "Same prompt and decision service. First we change the contract; finally, we
+> repair the data."
 
-> "We are not going to retrain a model or rewrite the application. We are
-> going to change the meaning and controls around the data."
+> "The service is deterministic by design. That isolates the control boundary
+> and lets us prove what changed."
 
 ## Baseline
 
 Say:
 
-> "The assistant can read the fields, but it does not know which source is
+> "The decision service can read the fields, but it does not know which source is
 > authoritative, which data is stale, which fields are sensitive, or which
 > fields are approved for this decision."
 
@@ -42,7 +43,7 @@ Say:
 
 After the blocked answer:
 
-> "The assistant did not confidently act on stale, untraceable context. It
+> "The decision service did not confidently act on stale, untraceable context. It
 > explained the limitation before the decision reached a user."
 
 ## Contextualize
@@ -75,5 +76,6 @@ Say:
 
 After the allowed answer:
 
-> "The model did not get smarter. The data context did. Define. Govern.
+> "The decision service did not change. The data context became trustworthy.
+> Define. Govern.
 > Validate. Contextualize. Observe. Prove. Improve."

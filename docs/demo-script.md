@@ -28,7 +28,7 @@ Expected proof:
 - Contract version is `0.0.0`.
 - Outcome is `UNCONTROLLED`.
 - The answer is confidently "Yes."
-- The assistant uses `performance_rating`.
+- The decision service uses `performance_rating`.
 - The only check says no contract rules ran.
 
 Presenter point: reading a table is not the same as understanding the rules
@@ -45,11 +45,11 @@ Expected proof:
   restricted.
 - Definitions, ownership, classifications, and authoritative sources are now
   executable metadata.
-- The assistant still answers because freshness and purpose rules have not yet
-  been added.
+- The decision service still answers because freshness and purpose rules have
+  not yet been added.
 
-Presenter point: the model was not retrained and the application was not
-rebuilt; the contract changed the available context.
+Presenter point: the decision service was not rebuilt; the executable contract
+changed the context it was allowed to use.
 
 ## 3. Validate and Observe
 

@@ -46,7 +46,7 @@ python3 -m app.cli ask
 # - Dataset remains unchanged
 # - Contract 1.0.0 adds definitions, owners, classifications, and sources
 # - salary and demographic_group are excluded as restricted
-# - The assistant still answers because validation is not active yet
+# - The decision service still answers because validation is not active yet
 
 python3 scripts/set_demo_stage.py governance
 git diff --no-index -- contracts/00-no-contract.json config/data-contract.json || true

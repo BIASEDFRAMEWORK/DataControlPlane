@@ -36,7 +36,8 @@ restore_baseline() {
 trap restore_baseline EXIT
 
 section "Demo framing"
-printf '%s\n' "Same prompt. Same dataset. Same agent. Different contract. Different answer."
+printf '%s\n' "Same prompt and decision service. First we change the contract; finally, we repair the data."
+printf '%s\n' "The service is deterministic so the contract enforcement boundary stays visible."
 pause
 
 section "1. Baseline: no meaningful contract"

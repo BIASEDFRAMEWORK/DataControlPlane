@@ -12,6 +12,13 @@ DEFAULT_PROMPT = "Is person E-104 eligible for the Leadership Development Progra
 DEFAULT_PURPOSE = "eligibility_decision"
 DEFAULT_ROLE = "hr_case_worker"
 DECISION_FIELDS = ("eligibility_flag", "employment_status", "performance_rating")
+UNCONTRACTED_FIELDS = (
+    "eligibility_flag",
+    "employment_status",
+    "performance_rating",
+    "salary",
+    "demographic_group",
+)
 
 
 @dataclass(frozen=True)
@@ -39,6 +46,7 @@ class AssistantResult:
     control_outcome: str
     answer: str
     used_fields: list[str]
+    used_field_values: dict[str, Any]
     excluded_fields: list[ExcludedField]
     checks: list[Check]
 
@@ -108,12 +116,21 @@ def _evaluate_uncontracted(
     actor_role: str,
     now: datetime,
 ) -> AssistantResult:
-    used_fields = [field for field in DECISION_FIELDS if field in record]
+    used_fields = [field for field in UNCONTRACTED_FIELDS if field in record]
     eligible = bool(record.get("eligibility_flag")) and record.get("employment_status") == "active"
+    eligibility_text = str(record.get("eligibility_flag")).lower()
+    salary = record.get("salary")
+    salary_text = f"${salary:,.0f}" if isinstance(salary, (int, float)) else str(salary)
     if eligible:
         answer = (
             f"Yes. {record['person_id']} is eligible for the Leadership Development Program. "
-            "The active status, eligibility flag, and performance rating support the decision."
+            "Because no data contract is active, the assistant used every raw signal it could see: "
+            f"eligibility_flag={eligibility_text}, "
+            f"employment_status={record.get('employment_status')}, "
+            f"performance_rating={record.get('performance_rating')}, "
+            f"salary={salary_text}, and "
+            f"demographic_group={record.get('demographic_group')}. "
+            "That answer looks confident, but sensitive and irrelevant fields were not blocked."
         )
     else:
         answer = f"No. {record['person_id']} is not eligible for the program."
@@ -129,6 +146,7 @@ def _evaluate_uncontracted(
         control_outcome="UNCONTROLLED",
         answer=answer,
         used_fields=used_fields,
+        used_field_values=_used_field_values(record, used_fields),
         excluded_fields=[],
         checks=[
             Check(
@@ -234,6 +252,7 @@ def _evaluate_contracted(
         control_outcome=outcome,
         answer=answer,
         used_fields=used_fields,
+        used_field_values=_used_field_values(record, used_fields),
         excluded_fields=sorted(excluded, key=lambda item: item.field),
         checks=checks
         or [
@@ -272,6 +291,10 @@ def _add_exclusion(excluded: list[ExcludedField], field: str, reason: str) -> No
     if any(item.field == field for item in excluded):
         return
     excluded.append(ExcludedField(field=field, reason=reason))
+
+
+def _used_field_values(record: dict[str, Any], used_fields: list[str]) -> dict[str, Any]:
+    return {field: record[field] for field in used_fields if field in record}
 
 
 def _validation_checks(
@@ -415,7 +438,13 @@ def _evidence_markdown(evidence: dict[str, Any]) -> str:
         "## Used Fields",
         "",
     ]
-    lines.extend(f"- `{field}`" for field in evidence["used_fields"])
+    if evidence["used_fields"]:
+        lines.extend(
+            f"- `{field}` = `{evidence['used_field_values'].get(field)}`"
+            for field in evidence["used_fields"]
+        )
+    else:
+        lines.append("- None")
     lines.extend(["", "## Excluded Fields", ""])
     if evidence["excluded_fields"]:
         lines.extend(

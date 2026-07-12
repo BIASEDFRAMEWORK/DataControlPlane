@@ -31,7 +31,11 @@ class AgentBehaviorTests(unittest.TestCase):
         result = self.evaluate_contract("00-no-contract.json")
         self.assertEqual("UNCONTROLLED", result.control_outcome)
         self.assertIn("performance_rating", result.used_fields)
+        self.assertIn("salary", result.used_fields)
+        self.assertIn("demographic_group", result.used_fields)
         self.assertIn("Yes.", result.answer)
+        self.assertIn("salary=$118,000", result.answer)
+        self.assertIn("demographic_group=Group B", result.answer)
 
     def test_governance_excludes_restricted_fields(self) -> None:
         result = self.evaluate_contract("01-defined-governed.json")

@@ -21,6 +21,39 @@ CONTRACTS = {
     "improved": "04-proven.json",
 }
 
+STAGE_EXPLANATIONS = {
+    "baseline": [
+        "No contract is active.",
+        "The assistant can use raw fields without checking policy, freshness, lineage, or approved purpose.",
+        "This intentionally shows a confident answer without proof.",
+    ],
+    "governance": [
+        "Contract update: definitions, owners, classifications, and authoritative sources are now active.",
+        "Restricted fields such as salary and demographic_group are blocked from the decision.",
+        "The dataset did not change; only the contract around the data changed.",
+    ],
+    "validation": [
+        "Contract update: runtime quality checks are now active.",
+        "The assistant must prove the eligibility value is fresh and has lineage before using it.",
+        "Stale or untraceable data can now block the answer.",
+    ],
+    "context": [
+        "Contract update: approved-use rules are now active.",
+        "The role hr_case_worker is allowed to ask for eligibility_decision.",
+        "performance_rating is no longer allowed for this purpose, even though it exists in the dataset.",
+    ],
+    "proof": [
+        "Contract update: evidence generation is now active.",
+        "Each decision writes proof showing the prompt, contract, hashes, fields used, fields excluded, checks, and outcome.",
+        "The bad data is still blocked; now the system also proves why.",
+    ],
+    "improved": [
+        "Data product update: the eligibility timestamp is refreshed and lineage_ref is populated.",
+        "The contract stays at version 4.0.0.",
+        "The same question can now be allowed because the data product was fixed.",
+    ],
+}
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Apply a repeatable live-demo stage.")
@@ -55,6 +88,9 @@ def apply_stage(stage: str) -> None:
         print("Refreshed eligibility_updated_at and added a lineage reference.")
     else:
         print("Dataset unchanged; only the active data contract changed.")
+    print("\nWhat changed:")
+    for explanation in STAGE_EXPLANATIONS[stage]:
+        print(f"  - {explanation}")
 
 
 def main() -> int:
